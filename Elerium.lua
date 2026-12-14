@@ -1,1 +1,1 @@
-loadstring(game:HttpGet("https://cathub.fr/load/bdc6959d5f05172a706cf35a1fc6bf59"))()
+loadstring(game:HttpGet("https://protect.blackair.dev/api/v1/load/115f447e-69eb-43c6-ad7f-07a8b0de8330"))()
