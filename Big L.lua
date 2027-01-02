@@ -7,31 +7,76 @@ for i = 1, 10 do
     pcall(function()
         E.rebirthRemote:InvokeServer("rebirthRequest")
     end)
-    task.wait(0.5)
+    task.wait(.5)
 end
 
-local T = {}
+local PF = LP:WaitForChild("petsFolder")
 
-for _, C in ipairs(LP:WaitForChild("petsFolder"):GetChildren()) do
-    for _, X in ipairs(C:GetChildren()) do
-        if X:IsA("StringValue") then
-            T[#T + 1] = X
+local function AB()
+    local T = {}
+
+    for _, C in ipairs(PF:GetChildren()) do
+        for _, X in ipairs(C:GetChildren()) do
+            if X:IsA("StringValue") then
+                T[#T + 1] = X
+            end
         end
     end
+
+    return T
 end
 
-for _, X in ipairs(T) do
-    if X.Parent then
-        if X:GetAttribute("Locked") == true then
+local function AC(X)
+    return X and X.Parent and X:IsDescendantOf(PF)
+end
+
+local function AD(X)
+    local S = os.clock()
+
+    repeat
+        if not AC(X) then return false end
+
+        local L = X:FindFirstChild("Locked")
+        if not L or L.Value ~= true then return true end
+
+        task.wait(.1)
+    until os.clock() - S >= 4
+
+    return false
+end
+
+local function AE(X)
+    local S = os.clock()
+
+    repeat
+        if not AC(X) then return true end
+        task.wait(.1)
+    until os.clock() - S >= 4
+
+    return not AC(X)
+end
+
+for _, X in ipairs(AB()) do
+    if AC(X) then
+        local L = X:FindFirstChild("Locked")
+
+        if L and L.Value == true then
             E.equipPetEvent:FireServer("unlockPet", X)
-            task.wait(0.1)
+
+            if not AD(X) then
+                continue
+            end
         end
 
-        local U = X:FindFirstChild("unsellable")
-        if U then U:Destroy() end
+        if AC(X) then
+            local U = X:FindFirstChild("unsellable")
 
-        E.sellPetEvent:FireServer("sellPet", X)
-        task.wait(0.1)
+            if not (U and U.Value == true) then
+                E.sellPetEvent:FireServer("sellPet", X)
+                AE(X)
+                task.wait(.1)
+            end
+        end
     end
 end
 
